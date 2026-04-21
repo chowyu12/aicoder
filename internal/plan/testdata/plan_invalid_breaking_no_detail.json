@@ -1,0 +1,25 @@
+{
+  "summary": "删除接口 ListUser v1（不兼容）",
+  "task_kind": "refactor",
+  "analysis": {
+    "requirement": "下线老接口",
+    "scope_in": ["删除 RPC"],
+    "scope_out": [],
+    "impact": ["调用方需切换"]
+  },
+  "files_to_change": [
+    { "path": "user-service.proto", "op": "modify", "reason": "删除 RPC", "est_loc": 10 }
+  ],
+  "proto_changes": [
+    { "file": "user-service.proto", "kind": "deprecate", "compat": "BREAKING" }
+  ],
+  "test_strategy": {
+    "unit": ["TestProtoCompile"],
+    "cmd": "make gen && make test"
+  },
+  "risks": ["所有调用方需要切换"],
+  "rollback": "revert proto",
+  "acceptance": ["下游回归通过"],
+  "questions_for_reviewer": [],
+  "estimated_tokens": { "plan": 2000, "apply": 5000 }
+}

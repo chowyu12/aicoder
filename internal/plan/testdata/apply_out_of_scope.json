@@ -1,0 +1,6 @@
+{
+  "status": "out_of_scope",
+  "changed_files": [],
+  "tests_run": [],
+  "reason": "实现过程中发现需要修改 user-service 的 Session struct，已超出 Plan 允许范围"
+}

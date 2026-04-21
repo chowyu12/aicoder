@@ -1,0 +1,21 @@
+{
+  "task_kind": "bugfix",
+  "analysis": {
+    "requirement": "修复一个并发读写 map 的 bug",
+    "scope_in": ["加锁"],
+    "scope_out": [],
+    "impact": []
+  },
+  "files_to_change": [
+    { "path": "internal/cache/store.go", "op": "modify", "reason": "加锁", "est_loc": 10 }
+  ],
+  "test_strategy": {
+    "unit": ["TestStore_ConcurrentRW"],
+    "cmd": "go test ./internal/cache -race"
+  },
+  "risks": [],
+  "rollback": "revert",
+  "acceptance": ["go test -race 通过"],
+  "questions_for_reviewer": [],
+  "estimated_tokens": { "plan": 1000, "apply": 2000 }
+}

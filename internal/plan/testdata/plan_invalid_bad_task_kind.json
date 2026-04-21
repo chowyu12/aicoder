@@ -1,0 +1,22 @@
+{
+  "summary": "重构 user service 的会话管理",
+  "task_kind": "mega_refactor",
+  "analysis": {
+    "requirement": "重构会话管理",
+    "scope_in": ["提取 SessionManager"],
+    "scope_out": [],
+    "impact": []
+  },
+  "files_to_change": [
+    { "path": "user/session.go", "op": "modify", "reason": "提取接口", "est_loc": 80 }
+  ],
+  "test_strategy": {
+    "unit": ["TestSessionManager"],
+    "cmd": "make test"
+  },
+  "risks": [],
+  "rollback": "revert",
+  "acceptance": ["通过"],
+  "questions_for_reviewer": [],
+  "estimated_tokens": { "plan": 5000, "apply": 20000 }
+}

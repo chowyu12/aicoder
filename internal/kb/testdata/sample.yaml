@@ -1,0 +1,43 @@
+version: 1
+
+defaults:
+  default_ref: master
+  url_template: "git@gitlab.example.com:{group}/{name}.git"
+
+aliases:
+  订单基础服务: base-order
+  订单BFF: bff-order
+
+repos:
+  - name: base-order
+    group: platform/service
+    description: "订单领域的基础 RPC 服务（base 层：CRUD + 校验）"
+    topics: [service, grpc, order, base]
+    keywords: [订单, order, tenant, 订单基础]
+    paths:
+      - proto/order.proto
+      - internal/model/order
+    depended_by: [bff-order, ios-sdk]
+
+  - name: bff-order
+    group: platform/bff
+    description: "订单 BFF（HTTP 入口，聚合 base-order + base-user）"
+    topics: [bff, http, order]
+    keywords: [订单, order, 网关]
+    paths: [internal/handler/order]
+    depends_on: [base-order]
+
+  - name: ios-sdk
+    group: mobile/sdk
+    description: "iOS 客户端 SDK（含订单模块）"
+    topics: [mobile, ios, sdk]
+    keywords: [ios, sdk, 客户端]
+    paths: [Sources/Order]
+    depends_on: [base-order]
+
+  - name: web-admin
+    group: platform/web
+    description: "后台管理系统（订单仅做查看，不改业务）"
+    topics: [web, admin]
+    keywords: [后台, admin]
+    exclude_from_scope: true

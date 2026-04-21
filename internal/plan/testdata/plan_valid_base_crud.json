@@ -1,0 +1,60 @@
+{
+  "summary": "新增 contract_archive 表并生成标准 CRUD RPC",
+  "task_kind": "base_crud",
+  "analysis": {
+    "requirement": "在 devops-service 中为 contract_archive 提供完整 CRUD 接口",
+    "scope_in": [
+      "新增 contract_archive 表与 DDL",
+      "新增 5 个 RPC (Create/Update/Delete/Get/List)",
+      "补充单测"
+    ],
+    "scope_out": ["前端页面", "BFF 层"],
+    "impact": [
+      "devops-service proto 新增 RPC",
+      "DB 新增一张表"
+    ]
+  },
+  "files_to_change": [
+    {
+      "path": "devops_service.proto",
+      "op": "modify",
+      "reason": "新增 ContractArchive 相关 message 与 RPC",
+      "est_loc": 80
+    },
+    {
+      "path": "internal/logic/contract_archive/create_contract_archive_logic.go",
+      "op": "create",
+      "reason": "Create 业务逻辑",
+      "est_loc": 60
+    }
+  ],
+  "proto_changes": [
+    {
+      "file": "devops_service.proto",
+      "kind": "add_rpc",
+      "compat": "backward_compatible"
+    }
+  ],
+  "ddl_changes": [
+    {
+      "table": "contract_archive",
+      "kind": "add_table",
+      "sql": "CREATE TABLE contract_archive (id BIGINT PRIMARY KEY, name VARCHAR(128) NOT NULL) ENGINE=InnoDB;"
+    }
+  ],
+  "test_strategy": {
+    "unit": [
+      "TestCreateContractArchive_Success",
+      "TestCreateContractArchive_DuplicateName"
+    ],
+    "cmd": "make test"
+  },
+  "risks": ["DDL 需 DBA 审核"],
+  "rollback": "DROP TABLE contract_archive; 回滚 proto 并重新 make gen",
+  "acceptance": [
+    "make test 全部通过",
+    "grpcurl 可调用 CreateContractArchive 并写入成功"
+  ],
+  "questions_for_reviewer": [],
+  "estimated_tokens": { "plan": 12000, "apply": 80000 }
+}

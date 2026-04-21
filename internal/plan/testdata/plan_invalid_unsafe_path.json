@@ -1,0 +1,23 @@
+{
+  "summary": "修复日志模块",
+  "task_kind": "bugfix",
+  "analysis": {
+    "requirement": "修复日志双写",
+    "scope_in": ["修正 Init 逻辑"],
+    "scope_out": [],
+    "impact": []
+  },
+  "files_to_change": [
+    { "path": "/etc/passwd", "op": "modify", "reason": "不应该", "est_loc": 1 },
+    { "path": "../../../bash_profile", "op": "modify", "reason": "不应该", "est_loc": 1 }
+  ],
+  "test_strategy": {
+    "unit": ["TestLoggerInit"],
+    "cmd": "go test ./..."
+  },
+  "risks": [],
+  "rollback": "revert",
+  "acceptance": ["通过"],
+  "questions_for_reviewer": [],
+  "estimated_tokens": { "plan": 1000, "apply": 2000 }
+}

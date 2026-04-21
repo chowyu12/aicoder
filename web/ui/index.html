@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Coder · 试用</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">AI Coder <span class="pill pill-demo">DEMO · 无需登录</span></div>
+    <div class="topbar-right">
+      <button id="btn-refresh" class="btn btn-ghost" title="刷新任务列表">↻ 刷新</button>
+      <span id="live-indicator" class="live-dot" title="事件流连接状态"></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左栏：提交表单 -->
+    <section class="col col-submit">
+      <h2>提交任务</h2>
+      <form id="submit-form" class="form">
+        <label>
+          代码仓库
+          <input name="repo" required placeholder="devops-service" />
+        </label>
+        <label>
+          基线分支
+          <input name="base_ref" required placeholder="master" value="master" />
+        </label>
+        <label>
+          任务类型
+          <select name="kind">
+            <option value="base_crud">base_crud（新增 CRUD）</option>
+            <option value="base_rpc">base_rpc（新增单个 RPC）</option>
+            <option value="bff_api">bff_api（BFF 接口）</option>
+            <option value="refactor">refactor（重构）</option>
+            <option value="other">other</option>
+          </select>
+        </label>
+        <label>
+          标题
+          <input name="title" required maxlength="120" placeholder="为 demo_record 新增 CRUD" />
+        </label>
+        <label>
+          描述（Prompt）
+          <textarea name="prompt" rows="6" required placeholder="请用一段话描述需求和约束..."></textarea>
+        </label>
+        <label>
+          提交人
+          <input name="actor" required placeholder="zhouyy" />
+        </label>
+        <button type="submit" class="btn btn-primary" id="btn-submit">创建任务</button>
+        <p id="submit-hint" class="hint"></p>
+      </form>
+    </section>
+
+    <!-- 中栏：任务列表 -->
+    <section class="col col-list">
+      <h2>任务列表</h2>
+      <div class="filters">
+        <label class="filter-chip"><input type="checkbox" value="queued" checked> queued</label>
+        <label class="filter-chip"><input type="checkbox" value="planning" checked> planning</label>
+        <label class="filter-chip"><input type="checkbox" value="plan_ready" checked> plan_ready</label>
+        <label class="filter-chip"><input type="checkbox" value="applying" checked> applying</label>
+        <label class="filter-chip"><input type="checkbox" value="self_testing" checked> self_testing</label>
+        <label class="filter-chip"><input type="checkbox" value="mr_creating"> mr_creating</label>
+        <label class="filter-chip"><input type="checkbox" value="done"> done</label>
+        <label class="filter-chip"><input type="checkbox" value="plan_err"> plan_err</label>
+        <label class="filter-chip"><input type="checkbox" value="apply_err"> apply_err</label>
+        <label class="filter-chip"><input type="checkbox" value="rejected"> rejected</label>
+        <label class="filter-chip"><input type="checkbox" value="cancelled"> cancelled</label>
+        <label class="filter-chip"><input type="checkbox" value="revise_requested"> revise_requested</label>
+        <label class="filter-chip"><input type="checkbox" value="failed"> failed</label>
+      </div>
+      <ul id="task-list" class="task-list">
+        <li class="task-list-empty">尚未选择任何状态</li>
+      </ul>
+    </section>
+
+    <!-- 右栏：详情 + 事件流 -->
+    <section class="col col-detail">
+      <div id="detail-empty" class="detail-empty">
+        ← 从列表中选择一个任务查看详情
+      </div>
+      <article id="detail" class="detail" hidden>
+        <header class="detail-head">
+          <div>
+            <h2 id="d-title">—</h2>
+            <div class="meta">
+              <span id="d-id" class="mono">—</span>
+              <span class="sep">·</span>
+              <span id="d-repo">—</span>
+              <span class="sep">·</span>
+              <span id="d-kind">—</span>
+              <span id="d-state" class="state-badge">—</span>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button id="act-approve" class="btn btn-ok" hidden>Approve</button>
+            <button id="act-revise"  class="btn btn-warn" hidden>Revise</button>
+            <button id="act-reject"  class="btn btn-danger" hidden>Reject</button>
+            <button id="act-cancel"  class="btn btn-ghost" hidden>Cancel</button>
+          </div>
+        </header>
+
+        <section class="panel">
+          <h3>描述 / Prompt</h3>
+          <pre id="d-prompt" class="pre">—</pre>
+        </section>
+
+        <section class="panel">
+          <h3>Plan</h3>
+          <div id="d-plan-wrap">
+            <p class="muted" id="d-plan-empty">尚未生成。</p>
+            <div id="d-plan" hidden>
+              <p id="d-plan-summary" class="plan-summary"></p>
+              <h4>Scope In</h4>
+              <ul id="d-plan-scope-in" class="bullets"></ul>
+              <h4>Scope Out</h4>
+              <ul id="d-plan-scope-out" class="bullets"></ul>
+              <h4>Files to Change</h4>
+              <table id="d-plan-files" class="table"></table>
+              <h4>DDL</h4>
+              <pre id="d-plan-ddl" class="pre"></pre>
+              <details>
+                <summary>原始 JSON</summary>
+                <pre id="d-plan-raw" class="pre"></pre>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>事件流 <span class="muted small" id="d-events-count">0</span></h3>
+          <ul id="d-events" class="events"></ul>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

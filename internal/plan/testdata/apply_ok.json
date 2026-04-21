@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "changed_files": [
+    "devops_service.proto",
+    "internal/logic/contract_archive/create_contract_archive_logic.go"
+  ],
+  "tests_run": [
+    { "cmd": "make test", "pass": true, "log_ref": "obj://tasks/abc/tests.log" }
+  ],
+  "notes": "所有 CRUD 已生成并通过单测",
+  "follow_ups": ["补充 e2e 场景"]
+}
